@@ -6,6 +6,14 @@ call pathogen#infect()
 
 set nocompatible
 
+" no auto continue of comments (# etc.)
+set formatoptions-=cro
+
+augroup NoAutoComment
+  autocmd!
+  autocmd FileType * setlocal formatoptions-=cro
+augroup END
+
 " increase default history
 set history=100
 
