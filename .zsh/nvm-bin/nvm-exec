@@ -1,0 +1,11 @@
+#!/bin/zsh -f
+# Run in a separate process so editors, mix and scripts inherit the same
+# project selection. Use Zsh builtins only until the final exec.
+tool=${0:t}
+source "${0:A:h:h}/nvm-resolve.zsh" || exit 127
+if _nvm_resolve_bin "$tool"; then
+  export PATH="$REPLY:$PATH"
+  exec "$REPLY/$tool" "$@"
+fi
+print -u2 -- "command not found: $tool"
+exit 127

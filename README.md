@@ -68,3 +68,21 @@ handler. The next Tab rebuilds the cache.
 rm -f -- "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions/quarkus.zsh"
 exec zsh
 ```
+
+## Optional NVM support
+
+[The NVM module](.zsh/lib/nvm.zsh) uses an existing `$NVM_DIR/nvm.sh`
+(default `~/.nvm/nvm.sh`) or Homebrew's NVM on macOS. It does not install
+anything. Set a custom `NVM_DIR` before loading the modules. Without NVM,
+ordinary command lookup applies. With NVM alone, `nvm` is available on
+demand. Only installed Node tools get wrappers.
+
+In a new shell, try `node -v` in different projects. The wrappers also work
+for child processes that inherit this shell's PATH. They read the first
+line of the nearest `.nvmrc` on each call, supporting numeric prefixes and
+NVM alias files. The fallback is the local `lts/*` alias, then the newest
+installed Node. A missing version never triggers a download. An explicit
+`nvm use` puts that version ahead of the wrappers for the current shell.
+
+Press Tab after `npm ` to load npm's bundled completion script. Its handler
+is reused in memory until the script path or modification time changes.
