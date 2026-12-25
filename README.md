@@ -57,11 +57,17 @@ Java uses four spaces. Makefile recipes use literal tabs.
 
 ```sh
 git -C "$HOME/.dotfiles" submodule update --init -- .vim/pack/dotfiles/start
-mkdir -p "$HOME/.vimbackup"
 ln -s "$HOME/.dotfiles/.vimrc" "$HOME/.vimrc"
 ln -s "$HOME/.dotfiles/.vim" "$HOME/.vim"
 ln -s "$HOME/.dotfiles/.tmux.conf" "$HOME/.tmux.conf"
 ```
+
+Vim creates private subdirectories under `~/.vimbackup` for swap files,
+temporary write backups and persistent undo history (when supported).
+After reopening a saved file, press `u` to undo or `Ctrl-R` to redo.
+Undo history can retain deleted text. Use `:setlocal noundofile` before
+saving sensitive files to prevent further history writes. Files opened
+under `/tmp`, `/var/tmp` or `$TMPDIR` skip persistent undo by default.
 
 ## Lazy Zsh completion
 

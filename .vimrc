@@ -27,9 +27,34 @@ set noerrorbells
 set incsearch
 set hlsearch
 
-" directories for swp files
-set backupdir=~/.vimbackup
-set directory=~/.vimbackup
+" Store recovery files outside projects. // includes the full path in filenames.
+function! s:StateDir(name) abort
+  let dir = expand('~/.vimbackup/') . a:name
+  if !isdirectory(dir)
+    silent! call mkdir(dir, 'p', 0700)
+  endif
+  return filewritable(dir) == 2 && getfperm(dir) ==# 'rwx------'
+endfunction
+
+set nobackup writebackup
+if s:StateDir('backup')
+  set backupdir=~/.vimbackup/backup//
+endif
+if s:StateDir('swap')
+  set directory=~/.vimbackup/swap//
+endif
+if has('persistent_undo') && s:StateDir('undo')
+  set undodir=~/.vimbackup/undo// undofile
+  augroup DotfilesUndo
+    autocmd!
+    autocmd BufReadPost,BufNewFile /tmp/*,/private/tmp/*,/var/tmp/*,/private/var/tmp/* setlocal noundofile
+    " macOS exposes /private/var through /var.
+    if !empty($TMPDIR)
+      let s:tmpdir = simplify(resolve($TMPDIR) . '/')
+      autocmd BufReadPost,BufNewFile * if stridx(resolve(expand('<afile>:p')), s:tmpdir) == 0 | setlocal noundofile | endif
+    endif
+  augroup END
+endif
 
 " Default to two spaces. Use the shift width when inserting a soft tab.
 set smarttab expandtab shiftwidth=2 softtabstop=-1 tabstop=2
