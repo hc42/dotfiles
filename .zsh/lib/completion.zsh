@@ -20,8 +20,8 @@ zstyle ':completion:*' matcher-list '' \
 zstyle ':completion:*:hosts' use-ip yes
 
 # Autosuggestions are optional on machines without the submodule.
-if [[ -r ~/.zsh/lib/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
-  source ~/.zsh/lib/zsh-autosuggestions/zsh-autosuggestions.zsh
+if [[ -r ${${(%):-%x}:A:h}/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+  source "${${(%):-%x}:A:h}/zsh-autosuggestions/zsh-autosuggestions.zsh"
   # Bind widgets once at the first prompt, after key_bindings.zsh has loaded.
   typeset -g ZSH_AUTOSUGGEST_MANUAL_REBIND=1
   # Our successful-command strategy searches a small in-memory list.

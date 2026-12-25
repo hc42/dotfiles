@@ -1,32 +1,58 @@
-### Dotfiles
+# Dotfiles
 
-## Setup
+## Zsh setup
 
-# clone repository
-git clone ...
-git submodule init
-git submodule update --depth 1
+Target systems are macOS on Apple Silicon, Ubuntu desktops and FreeBSD
+servers. The configuration uses the Zsh already on the machine.
 
-# setup vim
-mkdir ~/.vimbackup
-rm ~/.vimrc
-ln -s .vimrc ~/.vimrc
-rm -r ~./vim
-ln -s .vim ~/.vim
+For a new checkout, run the following from your home directory. If you
+already have a `~/.zshrc`, back it up or merge your settings first. The
+link command below leaves an existing file or link in place.
 
-# setup zsh
-rm ~/.zshrc
-ln -s .zshrc ~/.zshrc
-mkdir -p ~/.zsh/cache
-ln -s .zsh/lib ~/.zsh/lib
+```sh
+git clone https://github.com/hc42/dotfiles.git "$HOME/.dotfiles"
+ln -s "$HOME/.dotfiles/.zshrc" "$HOME/.zshrc"
+```
 
-# setup ssh config
-rm ~/.ssh/config
-ln -s .ssh/config ~/.ssh/config
+The [interactive startup file](.zshrc) follows its own symlink and loads
+[the modules](.zsh/lib) in filename order. No separate `~/.zsh` link is
+required. Existing links can stay. Keep the NVM wrappers and resolver
+next to `lib` in the checkout.
 
-# setup tmux
-rm ~/.tmux.conf
-ln -s .tmux.conf ~/.tmux.conf
+- **Local settings** go in `~/.zshrc.local`, which loads last. Set variables
+  needed before module loading, such as a custom `NVM_DIR`, in the login
+  environment.
+- **Homebrew on macOS** can use the optional [.zprofile](.zprofile).
+  If you already have a login profile, keep it and avoid running
+  `brew shellenv` twice.
+- **Autosuggestions** use an optional Git submodule. After a pull, run
+  the submodule command below to match the version pinned in this repo.
+- **Caches** live in `${XDG_CACHE_HOME:-$HOME/.cache}/zsh`. Keep the main
+  history and the successful-command history in your home directory.
+
+```sh
+# Optional, when there is no existing login profile
+ln -s "$HOME/.dotfiles/.zprofile" "$HOME/.zprofile"
+
+# Optional, for autosuggestions
+git -C "$HOME/.dotfiles" submodule update --init -- .zsh/lib/zsh-autosuggestions
+```
+
+Open a new login shell to test the setup. The Node wrappers use
+`/usr/bin/env -S zsh -f` so Zsh must be on PATH.
+
+## Vim and tmux
+
+These links are independent of the Zsh setup. Check existing files and
+directories first. Skip links that already exist.
+
+```sh
+git -C "$HOME/.dotfiles" submodule update --init -- .vim/bundle
+mkdir -p "$HOME/.vimbackup"
+ln -s "$HOME/.dotfiles/.vimrc" "$HOME/.vimrc"
+ln -s "$HOME/.dotfiles/.vim" "$HOME/.vim"
+ln -s "$HOME/.dotfiles/.tmux.conf" "$HOME/.tmux.conf"
+```
 
 ## Lazy Zsh completion
 
