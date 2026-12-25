@@ -1,5 +1,8 @@
-# load all sub config files
-for config_file (~/.zsh/lib/*.zsh) source $config_file
+# Load configuration modules
+for config_file in ~/.zsh/lib/*.zsh(N); do
+  source "$config_file"
+done
+unset config_file
 
-# load local config
-if [ -f ~/.zshrc.local ] ; then ; source ~/.zshrc.local; fi
+# Load machine-specific configuration
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
