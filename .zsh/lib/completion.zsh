@@ -6,7 +6,6 @@ setopt complete_in_word # stays where it is and completion is done from both end
 setopt always_to_end # When completing from the middle of a word, move the cursor to the end of the word
 
 zstyle ':completion:*' use-cache on # for slow completions
-zstyle ':completion:*' cache-path ~/.zsh/cache # set cache dir
 zstyle ':completion:*' menu select=5 # complete menu on 5 or more entries
 # 0 -- vanilla completion (abc => abc)
 # 1 -- smart case completion (abc => Abc)
@@ -17,42 +16,46 @@ zstyle ':completion:*' matcher-list '' \
  'r:[^[:alpha:]]||[[:alpha:]]=** r:|=* m:{a-z\-}={A-Z\_}' \
  'r:[[:ascii:]]||[[:ascii:]]=** r:|=* m:{a-z\-}={A-Z\_}'
 
-# ==== Host Completion
+# Let Zsh's _ssh_hosts and _hosts read SSH config and known_hosts on demand.
+zstyle ':completion:*:hosts' use-ip yes
 
-# ssh host completion by known_hosts file
-local hosts
-if [ -e $HOME/.ssh/known_hosts ] ; then
-  if [ ! -f /etc/ssh/ssh_config ] || [ "$(grep HashKnownHosts /etc/ssh/ssh_config |grep yes)" = "" ] ; then
-    hosts=(${${${(f)"$(<$HOME/.ssh/known_hosts)"}%%\ *}%%,*})
-  fi
+# Autosuggestions are optional on machines without the submodule.
+if [[ -r ~/.zsh/lib/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+  source ~/.zsh/lib/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
-if [ -e $HOME/.ssh/config ] ; then
-  hosts=($hosts ${${${(@M)${(f)"$(cat ~/.ssh/config)"}:#Host *}#Host }:#*[*?]*})
-fi
-zstyle ':completion:*:hosts' hosts $hosts
-unset hosts
 
-# ==== zsh-autosuggestions plugin
-source ~/.zsh/lib/zsh-autosuggestions/zsh-autosuggestions.zsh
+# Prefer local overrides and keep each completion directory only once.
+typeset -U fpath
+fpath=(
+  ~/.zsh-completions(N-/)
+  /opt/homebrew/share/zsh/site-functions(N-/)
+  /opt/homebrew/opt/zsh-completions/share/zsh-completions(N-/)
+  /usr/local/share/zsh/site-functions(N-/)
+  /usr/local/share/zsh-completions(N-/)
+  /usr/share/zsh/vendor-completions(N-/)
+  "${fpath[@]}"
+)
 
-# ==== Extended completion
-
-# Extend Autocomplete Search Path
-
-# if https://github.com/zsh-users/zsh-completions installed
-# path for osx completions using homebrew
-if [ -d /usr/local/share/zsh-completions ] ; then ; fpath=(/usr/local/share/zsh-completions $fpath) ; fi
-# path for freebsd
-if [ -d /usr/local/share/zsh/site-functions ] ; then ; fpath=(/usr/local/share/zsh/site-functions $fpath) ; fi
-# path for linux
-if [ -d /usr/share/zsh/vendor-completions ] ; then ; fpath=(/usr/share/zsh/vendor-completions $fpath) ; fi
-# local scripts
-if [ -d $HOME/.zsh-completions ] ; then ; fpath=($HOME/.zsh-completions $fpath) ; fi
-
-# compinit - check dump file only once a day
+# Keep the completion index separate from individual command caches.
 autoload -Uz compinit
-zstyle :compinstall filename '.zsh/lib/completion.zsh'
-for dump in ~/.zcompdump.local(N.mh+24); do
-  compinit -d ~/.zcompdump.local
-done
-compinit -C -d ~/.zcompdump.local
+() {
+  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+  if [[ ! -d $cache ]]; then
+    mkdir -p -m 700 -- "$cache" 2>/dev/null
+  fi
+  if [[ ! -d $cache || ! -w $cache ]]; then
+    compinit -i -D
+    return
+  fi
+  zstyle ':completion:*' cache-path "$cache/compcache"
+  local dump="$cache/zcompdump-$HOST-$ZSH_VERSION"
+  # Check permissions and the completion index once a day. compinit
+  # leaves a valid dump untouched, so record a successful check ourselves.
+  local -a recent
+  recent=("$dump"(N.mh-24))
+  if (( $#recent )) && [[ -s $dump ]]; then
+    compinit -C -d "$dump"
+  else
+    compinit -i -d "$dump" && [[ -s $dump ]] && touch "$dump"
+  fi
+}
