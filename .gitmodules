@@ -1,18 +1,9 @@
-[submodule ".vim/bundle/pathogen"]
-	path = .vim/bundle/pathogen
-	url = https://github.com/tpope/vim-pathogen.git
-[submodule ".vim/bundle/phpcomplete"]
-	path = .vim/bundle/phpcomplete
-	url = https://github.com/shawncplus/phpcomplete.vim.git
-[submodule ".vim/bundle/javascript-syntax"]
-	path = .vim/bundle/javascript-syntax
-	url = https://github.com/jelera/vim-javascript-syntax.git
-[submodule ".vim/bundle/javascript-libraries-syntax"]
-	path = .vim/bundle/javascript-libraries-syntax
-	url = https://github.com/othree/javascript-libraries-syntax.vim.git
-[submodule ".vim/bundle/tabular"]
-	path = .vim/bundle/tabular
-	url = git://github.com/godlygeek/tabular.git
+[submodule ".vim/pack/dotfiles/start/tabular"]
+	path = .vim/pack/dotfiles/start/tabular
+	url = https://github.com/godlygeek/tabular.git
 [submodule ".zsh/lib/zsh-autosuggestions"]
 	path = .zsh/lib/zsh-autosuggestions
-	url = https://github.com/zsh-users/zsh-autosuggestions
+	url = https://github.com/zsh-users/zsh-autosuggestions.git
+[submodule ".vim/pack/dotfiles/start/vim-elixir"]
+	path = .vim/pack/dotfiles/start/vim-elixir
+	url = https://github.com/elixir-editors/vim-elixir.git

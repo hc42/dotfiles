@@ -1,18 +1,8 @@
 scriptencoding utf-8
 set encoding=utf-8
-" load plugins via pathogen
-runtime bundle/pathogen/autoload/pathogen.vim
-call pathogen#infect()
-
 set nocompatible
 
-" no auto continue of comments (# etc.)
-set formatoptions-=cro
-
-augroup NoAutoComment
-  autocmd!
-  autocmd FileType * setlocal formatoptions-=cro
-augroup END
+filetype plugin indent on
 
 " increase default history
 set history=100
@@ -41,40 +31,36 @@ set hlsearch
 set backupdir=~/.vimbackup
 set directory=~/.vimbackup
 
-" use whitespaces not tabs
-set smarttab
-set expandtab
-set shiftwidth=2
-set tabstop=2
-set list " we do what to show tabs, to ensure we get them 
-				 " out of my files
+" Default to two spaces. Use the shift width when inserting a soft tab.
+set smarttab expandtab shiftwidth=2 softtabstop=-1 tabstop=2
+set list
 set listchars=tab:»·,trail:·,extends:>,precedes:<,nbsp:% " show tabs and trailing
 
 " autocomplete first on longest common than interate matches
 set wildmode=longest:full,list:full
 set wildmenu
 
-" remove trailing spaces on file save
-function TrimWhiteSpace()
-	%s/\s*$//
-	''
-:endfunction
-autocmd BufWritePre *.{c,h,cpp,ino,java,php,js,html} call TrimWhiteSpace()
+function! s:TrimWhiteSpace() abort
+  let view = winsaveview()
+  try
+    silent keepjumps keeppatterns %s/\s\+$//e
+  finally
+    call winrestview(view)
+  endtry
+endfunction
 
-" ardunio files with cpp code
-au BufNewFile,BufRead *.ino set filetype=cpp
-
-" add json syntax highlighting
-au BufNewFile,BufRead *.json set ft=javascript
-
-" autocomplete on based on file type
-filetype plugin on
-au FileType php set omnifunc=phpcomplete#CompletePHP
-au FileType javascript set omnifunc=javascriptcomplete#CompleteJS
-
-au FileType php set makeprg=php\ -l\ %
-au FileType php set errorformat=%m\ in\ %f\ on\ line\ %l,%-GErrors\ parsing\ %f,%-G
-au FileType php nnoremap <buffer> <silent> <f2> :update<bar>sil! make<bar>cwindow<cr>:redraw!<cr>
+augroup DotfilesEditing
+  autocmd!
+  " Run after filetype plugins have set their own comment defaults.
+  autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
+  autocmd FileType java setlocal expandtab shiftwidth=4 softtabstop=4 tabstop=4
+  autocmd FileType javascript,javascriptreact,typescript,typescriptreact,elixir,json,yaml,xml,sh,zsh
+        \ setlocal expandtab shiftwidth=2 softtabstop=2 tabstop=2
+  " Make recipes require a literal tab.
+  autocmd FileType make setlocal noexpandtab shiftwidth=8 softtabstop=0 tabstop=8
+  autocmd BufWritePre *.{c,h,cpp,ino,java,php,js,html} call <SID>TrimWhiteSpace()
+  autocmd BufNewFile,BufRead *.ino setlocal filetype=cpp
+augroup END
 
 " dont wrap text
 set nowrap
@@ -130,18 +116,11 @@ function! HLNext (blinktime)
 endfunction
 
 " Dragvisuals plugin
-runtime plugin/dragvisuals.vim
 vmap	<expr>	H	 DVB_Drag('left')
 vmap	<expr>	L  DVB_Drag('right')
 vmap	<expr>	J	 DVB_Drag('down')
 vmap	<expr>	K	 DVB_Drag('up')
 vmap	<expr>	D	 DVB_Duplicate()
-
-" Enable synatx for js libs
-autocmd BufReadPre *.js let b:javascript_lib_use_jquery = 1
-autocmd BufReadPre *.js let b:javascript_lib_use_angularjs = 1
-
-runtime plugin/sort.vim
 
 " include folder config
 set exrc

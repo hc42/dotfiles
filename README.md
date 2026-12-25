@@ -46,8 +46,17 @@ Open a new login shell to test the setup. The Node wrappers use
 These links are independent of the Zsh setup. Check existing files and
 directories first. Skip links that already exist.
 
+Vim 8 and newer automatically load Tabular and vim-elixir from
+`pack/dotfiles/start` once the optional submodules are initialized.
+vim-elixir provides syntax highlighting and indentation for Elixir.
+Vim loads Dragvisuals and SortWords directly from `~/.vim/plugin`.
+
+Vim uses filetype-specific indentation. JSON, YAML (including Ansible),
+JavaScript, TypeScript, Elixir, XML and shell scripts use two spaces.
+Java uses four spaces. Makefile recipes use literal tabs.
+
 ```sh
-git -C "$HOME/.dotfiles" submodule update --init -- .vim/bundle
+git -C "$HOME/.dotfiles" submodule update --init -- .vim/pack/dotfiles/start
 mkdir -p "$HOME/.vimbackup"
 ln -s "$HOME/.dotfiles/.vimrc" "$HOME/.vimrc"
 ln -s "$HOME/.dotfiles/.vim" "$HOME/.vim"
