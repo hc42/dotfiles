@@ -1,31 +1,17 @@
+set nocompatible
 scriptencoding utf-8
 set encoding=utf-8
-set nocompatible
-
+" Do not source configuration from the current working directory.
+set noexrc
 filetype plugin indent on
 
-" increase default history
 set history=100
-
-" colors
 set background=dark
 colorscheme ron
 syntax on
-
-" status bar
-set laststatus=2
-set ruler
-
-" show line numbers
-set number
-
-" no bells please
-set novisualbell
-set noerrorbells
-
-" highlight search results
-set incsearch
-set hlsearch
+set laststatus=2 ruler number nowrap
+set novisualbell noerrorbells
+set incsearch hlsearch
 
 " Store recovery files outside projects. // includes the full path in filenames.
 function! s:StateDir(name) abort
@@ -61,7 +47,7 @@ set smarttab expandtab shiftwidth=2 softtabstop=-1 tabstop=2
 set list
 set listchars=tab:»·,trail:·,extends:>,precedes:<,nbsp:% " show tabs and trailing
 
-" autocomplete first on longest common than interate matches
+" Complete the common prefix first, then cycle through matches.
 set wildmode=longest:full,list:full
 set wildmenu
 
@@ -87,66 +73,24 @@ augroup DotfilesEditing
   autocmd BufNewFile,BufRead *.ino setlocal filetype=cpp
 augroup END
 
-" dont wrap text
-set nowrap
+set selectmode=mouse mouse=a
+if exists('+ttymouse')
+  let &ttymouse = has('mouse_sgr') ? 'sgr' : 'xterm2'
+endif
 
-" enable mouse control
-set selectmode=mouse
-set mouse=a
-" mouse type
-if has("mouse_sgr")
-    set ttymouse=sgr
-else
-    set ttymouse=xterm2
-end
+" Keep the standard Ctrl shortcuts and search motions available.
+nnoremap <silent> <F5> :<C-U>tabprevious<CR>
+nnoremap <silent> <F6> :<C-U>tabnext<CR>
+nnoremap <silent> <F7> :<C-U>bnext<CR>
+nnoremap <silent> <F8> :<C-U>bprevious<CR>
+nnoremap <silent> <Space>t :<C-U>tabnew<CR>
+nnoremap <silent> <Space>q :<C-U>quit<CR>
+nnoremap <silent> <Space>e :<C-U>tab split<CR>
+nnoremap <Space>d :<C-U>edit <C-R>=fnameescape(expand('%:p:h'))<CR>/
 
-" shortcuts for vim tabs
-map <F5> <ESC>:tabp<RETURN>
-map <F6> <ESC>:tabn<RETURN>
-map <F7> <ESC>:bn<RETURN>
-map <F8> <ESC>:bp<RETURN>
-map <C-c> <ESC>:tabnew<RETURN>
-map <C-d> <ESC>:q<RETURN>
-map <C-e> <ESC>:tabedit %<RETURN>
-nnoremap <C-x> <C-\><C-n>:e <C-r>=fnameescape(expand('%:p:h'))<CR>
-
-"====[ Make the 81st column stand out ]====================
-"highlight ColorColumn ctermbg=magenta
-"call matchadd('ColorColumn', '\%81v', 100)
-
-"=====[ Highlight matches when jumping to next ]=============
-nnoremap <silent> n n:call HLNext(0.2)<cr>
-nnoremap <silent> N N:call HLNext(0.2)<cr>
-
-"=====[ Blink a red ring around the match ]=============
-function! HLNext (blinktime)
-	highlight RedOnRed ctermfg=red ctermbg=red
-	let [bufnum, lnum, col, off] = getpos('.')
-	let matchlen = strlen(matchstr(strpart(getline('.'),col-1),@/))
-	echo matchlen
-	let ring_pat = (lnum > 1 ? '\%'.(lnum-1).'l\%>'
-		\ . max([col-4,1]) .'v\%<'.(col+matchlen+3).'v.\|' : '')
-		\ . '\%'.lnum.'l\%>'.max([col-4,1]) .'v\%<'.col.'v.'
-		\ . '\|'
-		\ . '\%'.lnum.'l\%>'.max([col+matchlen-1,1])
-		\ . 'v\%<'.(col+matchlen+3).'v.'
-		\ . '\|'
-		\ . '\%'.(lnum+1).'l\%>'.max([col-4,1])
-		\ . 'v\%<'.(col+matchlen+3).'v.'
-	let ring = matchadd('RedOnRed', ring_pat, 101)
-	redraw
-	exec 'sleep ' . float2nr(a:blinktime * 1000) . 'm'
-	call matchdelete(ring)
-	redraw
-endfunction
-
-" Dragvisuals plugin
-vmap	<expr>	H	 DVB_Drag('left')
-vmap	<expr>	L  DVB_Drag('right')
-vmap	<expr>	J	 DVB_Drag('down')
-vmap	<expr>	K	 DVB_Drag('up')
-vmap	<expr>	D	 DVB_Duplicate()
-
-" include folder config
-set exrc
-set secure
+" Dragvisuals uses recursive mappings for its temporary line and block commands.
+xmap <expr> H DVB_Drag('left')
+xmap <expr> L DVB_Drag('right')
+xmap <expr> J DVB_Drag('down')
+xmap <expr> K DVB_Drag('up')
+xmap <expr> D DVB_Duplicate()

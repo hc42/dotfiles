@@ -69,6 +69,16 @@ Undo history can retain deleted text. Use `:setlocal noundofile` before
 saving sensitive files to prevent further history writes. Files opened
 under `/tmp`, `/var/tmp` or `$TMPDIR` skip persistent undo by default.
 
+### Vim shortcuts
+
+In normal mode, press Space followed by `t` for a new tab, `e` to show the
+current buffer in another tab, `q` to close the current window or `d` to
+start an `:edit` command in the current file's directory. F5/F6 switch to
+the previous/next tab and F7/F8 to the next/previous buffer.
+
+Vim uses its built-in search motions and Ctrl shortcuts. It does not
+automatically load a project's local `.vimrc`.
+
 ## Lazy Zsh completion
 
 Type `quarkus creat` and press **Tab** to complete `quarkus create`.
