@@ -1,81 +1,174 @@
 # Dotfiles
 
-## Check a machine
+These are my terminal settings for macOS on Apple Silicon, Ubuntu desktops
+and FreeBSD servers. I use Zsh for interactive work, tmux for local and SSH
+sessions, and Vim for editing files in the terminal.
 
-Run this read-only inventory on demand from any directory.
+The basic setup links one file into your home directory. You can use the
+other configurations independently and add plugins as needed. The shell
+uses tools already installed on the machine.
+
+[Basic setup](#basic-setup) · [Tools and settings](#tools-and-settings) ·
+[Updates](#updates)
+
+## Basic setup
+
+### 1. Clone the repository
+
+You need Git and Zsh for the basic setup. Run the following as your regular
+user. If you already have this checkout, skip the clone.
+
+```sh
+git clone https://github.com/hc42/dotfiles.git "$HOME/.dotfiles"
+```
+
+### 2. Link Zsh
+
+Review any existing configuration before creating links. Skip files that
+are already linked. Back up or merge other files and directories first,
+especially `~/.vim` if you choose the Vim setup below.
+
+```sh
+ln -s "$HOME/.dotfiles/.zshrc" "$HOME/.zshrc"
+```
+
+Start a new Zsh login shell with `zsh -l`. The [startup file](.zshrc)
+follows its symlink and loads the [Zsh modules](.zsh/lib) in filename
+order. You do not need a separate `~/.zsh` link.
+
+### 3. Check the setup
 
 ```sh
 zsh -f "$HOME/.dotfiles/check.zsh"
 ```
 
-It checks configuration links, plugin files, executables on PATH and Node
-tools under NVM. A separate configuration may already load the dotfiles
-manually. The check cannot verify what a running editor or shell has loaded.
-Git settings reflect the directory you run it from. Nothing runs at login,
-installs packages or contacts a server as part of this check.
+Run this [read-only check](check.zsh) from any directory. It reports links,
+plugin files, programs on PATH and Node tools installed through NVM.
+Git settings reflect the current directory. A separate configuration
+may load the dotfiles manually, so the check cannot tell what a running
+shell or editor has loaded. Missing optional tools are fine.
+The check also reports `jq`, which works in JSON pipelines without any
+additional configuration.
 
-## Optional tools
+## Tools and settings
 
-- **fzf** replaces Ctrl-R in a new configured Zsh when available on PATH.
-  Type part of a command and press Ctrl-R. Enter copies a selection to the
-  command line for editing. Escape cancels. Without fzf, Ctrl-R keeps the
-  native history search. The picker starts only on demand.
-- **jq** works directly in pipelines and needs no shell configuration.
-- **OmniDiff** can be used once with `git difftool -x omnidiff`. To make
-  it the default for `git difftool`, add this include once at the end of
-  your local `~/.gitconfig`. Skip it to keep your current default.
+| Tool | What changes |
+| --- | --- |
+| [Zsh](#zsh) | Git prompt, shared history, autosuggestions and optional fzf search |
+| [tmux](#tmux) | Splits, copy mode, nested sessions and a status bar that adapts to window width |
+| [Vim](#vim) | Filetype settings, shortcuts, plugins and persistent undo |
+| [Readline and libedit](#readline-and-libedit) | Prefix search in other interactive programs |
+| [Editor and pager](#editor-and-pager) | Editor fallback and search settings for less |
+| [Git and OmniDiff](#git-and-omnidiff) | Optional interactive comparison with `git difftool` |
+| [Quarkus](#quarkus-and-lazy-completion) | On-demand completion with a disk cache |
+| [NVM and npm](#nvm-and-npm) | Project-specific Node versions and lazy npm completion |
 
-```gitconfig
-[include]
-    path = ~/.dotfiles/git/omnidiff.config
-```
+### Zsh
 
-With this include, `git difftool` falls back to `diff -u` if OmniDiff is
-missing. Explicit `--tool` choices and ordinary `git diff` are unaffected.
-Remove the include to undo the change.
+The [prompt](.zsh/lib/prompt.zsh) reads the Git branch before displaying
+the command line. The working tree check runs in the background. A `+`
+marks staged changes and a `*` marks unstaged changes.
 
-## Zsh setup
+The [history filter](.zsh/lib/history.zsh) skips simple unknown commands.
+For selected tools, it also checks whether a failed command is immediately
+followed by a likely typo correction in the same directory. Shells share
+`~/.zsh_history`. Optional autosuggestions draw from successful commands
+in `~/.zsh_history.success`.
 
-Target systems are macOS on Apple Silicon, Ubuntu desktops and FreeBSD
-servers. The configuration uses the Zsh already on the machine.
+| Keys | Action |
+| --- | --- |
+| Up / Down | Search history for the prefix you typed |
+| Ctrl-R | Search history with fzf if available, otherwise use Zsh's incremental search |
+| Ctrl-X then E | Edit the command line in your editor |
+| Ctrl-Left / Ctrl-Right | Move by word in terminals that send these keys |
 
-For a new checkout, run the following from your home directory. If you
-already have a `~/.zshrc`, back it up or merge your settings first. The
-link command below leaves an existing file or link in place.
+With **fzf** on PATH when Zsh starts, type part of a command and press
+Ctrl-R. Enter copies the selection into the command line for editing.
+Escape cancels. The picker starts only when you press Ctrl-R.
 
-```sh
-git clone https://github.com/hc42/dotfiles.git "$HOME/.dotfiles"
-ln -s "$HOME/.dotfiles/.zshrc" "$HOME/.zshrc"
-```
-
-The [interactive startup file](.zshrc) follows its own symlink and loads
-[the modules](.zsh/lib) in filename order. No separate `~/.zsh` link is
-required. Existing links can stay. Keep the NVM wrappers and resolver
-next to `lib` in the checkout.
-
-- **Local settings** go in `~/.zshrc.local`, which loads last. Set variables
-  needed before module loading, such as a custom `NVM_DIR`, in the login
-  environment.
-- **Homebrew on macOS** can use the optional [.zprofile](.zprofile).
-  If you already have a login profile, keep it and avoid running
-  `brew shellenv` twice.
-- **Autosuggestions** use an optional Git submodule. After a pull, run
-  the submodule command below to match the version pinned in this repo.
-- **Caches** live in `${XDG_CACHE_HOME:-$HOME/.cache}/zsh`. Keep the main
-  history and the successful-command history in your home directory.
+To enable **autosuggestions**, initialize the plugin and start a new shell.
 
 ```sh
-# Optional, when there is no existing login profile
-ln -s "$HOME/.dotfiles/.zprofile" "$HOME/.zprofile"
-
-# Optional, for autosuggestions
 git -C "$HOME/.dotfiles" submodule update --init -- .zsh/lib/zsh-autosuggestions
 ```
 
-Open a new login shell to test the setup. The Node wrappers use
-`/usr/bin/env -S zsh -f` so Zsh must be on PATH.
+**Local settings** go in `~/.zshrc.local`, which loads last. Set variables
+needed by modules, such as a custom `NVM_DIR`, in the login environment.
+Keep private settings outside this public repository.
 
-## Command-line editing and pager
+On macOS, the optional [.zprofile](.zprofile) initializes **Homebrew**.
+If you have a login profile, keep it and avoid running `brew shellenv`
+twice. Otherwise you can link the supplied profile.
+
+```sh
+ln -s "$HOME/.dotfiles/.zprofile" "$HOME/.zprofile"
+```
+
+### tmux
+
+```sh
+ln -s "$HOME/.dotfiles/.tmux.conf" "$HOME/.tmux.conf"
+```
+
+The [tmux configuration](.tmux.conf) numbers windows and panes from 1.
+The status bar gives the window list priority as the terminal narrows.
+Mouse support and vi-style copy mode are enabled.
+
+Press Ctrl-B, release it, then press the key below.
+
+| Key | Action |
+| --- | --- |
+| `h` / `v` | Split side by side / top and bottom in the current directory |
+| `c` / `n` / `p` | Create a window / go to the next or previous window |
+| `s` | Choose a session |
+| Enter | Enter copy mode. Use Space to start selecting and Enter to copy |
+| `P` | Paste the tmux buffer |
+| Ctrl-B | Send the prefix to a nested tmux session |
+| `R` | Reload the configuration |
+
+For an existing server, run `tmux source-file ~/.tmux.conf` once to load
+these bindings. Over SSH, clipboard access depends on terminal support.
+The internal tmux buffer remains available.
+
+### Vim
+
+```sh
+ln -s "$HOME/.dotfiles/.vimrc" "$HOME/.vimrc"
+ln -s "$HOME/.dotfiles/.vim" "$HOME/.vim"
+```
+
+The [Vim configuration](.vimrc) uses two spaces for JSON, YAML (including
+Ansible), JavaScript, TypeScript, Elixir, XML and shell scripts. Java uses
+four spaces. Makefile recipes use literal tabs.
+
+Vim loads Dragvisuals and SortWords from `~/.vim/plugin`. For Tabular and
+Elixir syntax highlighting and indentation, initialize the optional packages.
+Vim 8 and newer load them automatically on startup.
+
+```sh
+git -C "$HOME/.dotfiles" submodule update --init -- .vim/pack/dotfiles/start
+```
+
+| Normal mode keys | Action |
+| --- | --- |
+| Space then `t` | Open a new tab |
+| Space then `e` | Show the current buffer in another tab |
+| Space then `q` | Close the current window |
+| Space then `d` | Start an `:edit` command in the current file's directory |
+| F5 / F6 | Previous / next tab |
+| F7 / F8 | Next / previous buffer |
+
+Vim keeps its built-in search motions and Ctrl shortcuts. It does not
+automatically load a project's local `.vimrc`.
+
+Vim creates private subdirectories under `~/.vimbackup` for swap files,
+temporary write backups and persistent undo history (when supported).
+After reopening a saved file, press `u` to undo or `Ctrl-R` to redo.
+Undo history can retain deleted text. Use `:setlocal noundofile` before
+saving sensitive files to prevent further history writes. Files opened
+under `/tmp`, `/var/tmp` or `$TMPDIR` skip persistent undo by default.
+
+### Readline and libedit
 
 To search history by the prefix you typed, press Up or Down. For programs
 that load GNU Readline or libedit settings, link the matching files once.
@@ -90,6 +183,8 @@ Readline also keeps system defaults from `/etc/inputrc` where present,
 ignores case for filename completion and lists ambiguous matches on the
 first Tab. Zsh uses its own key bindings.
 
+### Editor and pager
+
 Zsh keeps existing editor choices. If only one of `VISUAL` and `EDITOR`
 is set, it supplies the other. Otherwise Vim is preferred, followed by vi.
 When less is available, unset `PAGER` and `LESS` default to `less` and
@@ -97,54 +192,33 @@ When less is available, unset `PAGER` and `LESS` default to `less` and
 Applications such as Git also inherit these options. Override them in
 `~/.zshrc.local` as needed.
 
-The repository's `.editorconfig` applies only inside this checkout.
+The repository's [EditorConfig file](.editorconfig) applies only inside this checkout.
 Leave it in place instead of linking it into your home directory.
 
-## Vim and tmux
+### Git and OmniDiff
 
-These links are independent of the Zsh setup. Check existing files and
-directories first. Skip links that already exist.
+Try OmniDiff with `git difftool -x omnidiff`. To make
+it the default for `git difftool`, add this include once at the end of
+your local `~/.gitconfig`. The [included file](git/omnidiff.config) affects
+only the diff tool. Skip it to keep your current default.
 
-Vim 8 and newer automatically load Tabular and vim-elixir from
-`pack/dotfiles/start` once the optional submodules are initialized.
-vim-elixir provides syntax highlighting and indentation for Elixir.
-Vim loads Dragvisuals and SortWords directly from `~/.vim/plugin`.
-
-Vim uses filetype-specific indentation. JSON, YAML (including Ansible),
-JavaScript, TypeScript, Elixir, XML and shell scripts use two spaces.
-Java uses four spaces. Makefile recipes use literal tabs.
-
-```sh
-git -C "$HOME/.dotfiles" submodule update --init -- .vim/pack/dotfiles/start
-ln -s "$HOME/.dotfiles/.vimrc" "$HOME/.vimrc"
-ln -s "$HOME/.dotfiles/.vim" "$HOME/.vim"
-ln -s "$HOME/.dotfiles/.tmux.conf" "$HOME/.tmux.conf"
+```gitconfig
+[include]
+    path = ~/.dotfiles/git/omnidiff.config
 ```
 
-Vim creates private subdirectories under `~/.vimbackup` for swap files,
-temporary write backups and persistent undo history (when supported).
-After reopening a saved file, press `u` to undo or `Ctrl-R` to redo.
-Undo history can retain deleted text. Use `:setlocal noundofile` before
-saving sensitive files to prevent further history writes. Files opened
-under `/tmp`, `/var/tmp` or `$TMPDIR` skip persistent undo by default.
+With this include, `git difftool` falls back to `diff -u` if OmniDiff is
+missing. Explicit `--tool` choices and ordinary `git diff` are unaffected.
+Remove the include to undo the change.
 
-### Vim shortcuts
+### Quarkus and lazy completion
 
-In normal mode, press Space followed by `t` for a new tab, `e` to show the
-current buffer in another tab, `q` to close the current window or `d` to
-start an `:edit` command in the current file's directory. F5/F6 switch to
-the previous/next tab and F7/F8 to the next/previous buffer.
-
-Vim uses its built-in search motions and Ctrl shortcuts. It does not
-automatically load a project's local `.vimrc`.
-
-## Lazy Zsh completion
-
+Zsh stores completion caches under `${XDG_CACHE_HOME:-$HOME/.cache}/zsh`.
 Type `quarkus creat` and press **Tab** to complete `quarkus create`.
 The first completion may take a moment. Opening a shell or running a
 command without pressing Tab never starts the completion generator.
 
-### Add a command
+#### Add a command
 
 Add a line to the end of [lazy-completion.zsh](.zsh/lib/lazy-completion.zsh)
 for all machines, or to `~/.zshrc.local` for one machine. The plugin loads
@@ -163,7 +237,7 @@ A file containing only a `#compdef` directive and a function definition
 needs a different loading method. Remove any previous startup call to the
 same generator and open a new shell.
 
-### Refresh the cache
+#### Refresh the cache
 
 Each Tab checks the executable's resolved path, modification time, inode
 and size. If any change, the plugin regenerates the script, even in an
@@ -179,13 +253,16 @@ rm -f -- "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions/quarkus.zsh"
 exec zsh
 ```
 
-## Optional NVM support
+### NVM and npm
 
 [The NVM module](.zsh/lib/nvm.zsh) uses an existing `$NVM_DIR/nvm.sh`
 (default `~/.nvm/nvm.sh`) or Homebrew's NVM on macOS. It does not install
 anything. Set a custom `NVM_DIR` before loading the modules. Without NVM,
 ordinary command lookup applies. With NVM alone, `nvm` is available on
 demand. Only installed Node tools get wrappers.
+
+Keep the wrappers and resolver next to `lib` in the checkout. The wrappers
+use `/usr/bin/env -S zsh -f`, so Zsh must be on PATH.
 
 In a new shell, try `node -v` in different projects. The wrappers also work
 for child processes that inherit this shell's PATH. They read the first
@@ -196,3 +273,18 @@ installed Node. A missing version never triggers a download. An explicit
 
 Press Tab after `npm ` to load npm's bundled completion script. Its handler
 is reused in memory until the script path or modification time changes.
+
+## Updates
+
+Pull the latest changes and update the plugins you have initialized to
+the versions pinned in the repository.
+
+```sh
+git -C "$HOME/.dotfiles" pull --ff-only
+git -C "$HOME/.dotfiles" submodule sync --recursive
+git -C "$HOME/.dotfiles" submodule update --recursive
+```
+
+Start a new login shell and reopen Vim to pick up changes. In tmux,
+press Ctrl-B then `R` to reload. Run the [setup check](#3-check-the-setup)
+again to see which optional components are available.
