@@ -36,6 +36,8 @@ check_tool() {
 
 print 'Configuration links'
 check_config .zshrc "$zsh_home/.zshrc"
+check_config .inputrc "$HOME/.inputrc"
+check_config .editrc "$HOME/.editrc"
 check_config .vimrc "$HOME/.vimrc"
 check_config .vim "$HOME/.vim"
 check_config .tmux.conf "$HOME/.tmux.conf"
@@ -50,7 +52,7 @@ check_plugin Tabular "$plugins/tabular/plugin/Tabular.vim" "$plugins/tabular"
 check_plugin vim-elixir "$plugins/vim-elixir/syntax/elixir.vim" "$plugins/vim-elixir"
 
 print '\nPrograms on PATH'
-for tool in git vim tmux; do
+for tool in git vim vi less tmux; do
   check_tool "$tool"
 done
 

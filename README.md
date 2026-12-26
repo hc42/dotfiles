@@ -75,6 +75,31 @@ git -C "$HOME/.dotfiles" submodule update --init -- .zsh/lib/zsh-autosuggestions
 Open a new login shell to test the setup. The Node wrappers use
 `/usr/bin/env -S zsh -f` so Zsh must be on PATH.
 
+## Command-line editing and pager
+
+To search history by the prefix you typed, press Up or Down. For programs
+that load GNU Readline or libedit settings, link the matching files once.
+Check for existing files first and merge local settings if necessary.
+
+```sh
+ln -s "$HOME/.dotfiles/.inputrc" "$HOME/.inputrc"
+ln -s "$HOME/.dotfiles/.editrc" "$HOME/.editrc"
+```
+
+Readline also keeps system defaults from `/etc/inputrc` where present,
+ignores case for filename completion and lists ambiguous matches on the
+first Tab. Zsh uses its own key bindings.
+
+Zsh keeps existing editor choices. If only one of `VISUAL` and `EDITOR`
+is set, it supplies the other. Otherwise Vim is preferred, followed by vi.
+When less is available, unset `PAGER` and `LESS` default to `less` and
+`-Ri` for ANSI colors and case-insensitive searches with lowercase patterns.
+Applications such as Git also inherit these options. Override them in
+`~/.zshrc.local` as needed.
+
+The repository's `.editorconfig` applies only inside this checkout.
+Leave it in place instead of linking it into your home directory.
+
 ## Vim and tmux
 
 These links are independent of the Zsh setup. Check existing files and

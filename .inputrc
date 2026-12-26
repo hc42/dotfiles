@@ -1,0 +1,16 @@
+# Keep distribution defaults where present.
+$include /etc/inputrc
+
+set completion-ignore-case on
+set show-all-if-ambiguous on
+set visible-stats on
+set bell-style none
+$if version >= 7.0
+  set colored-stats on
+$endif
+
+# Prefix history search in normal and application cursor modes.
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\eOA": history-search-backward
+"\eOB": history-search-forward

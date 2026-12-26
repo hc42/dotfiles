@@ -1,0 +1,5 @@
+# Prefix history search in normal and application cursor modes.
+bind "^[[A" ed-search-prev-history
+bind "^[[B" ed-search-next-history
+bind "^[OA" ed-search-prev-history
+bind "^[OB" ed-search-next-history
