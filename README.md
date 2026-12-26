@@ -1,5 +1,39 @@
 # Dotfiles
 
+## Check a machine
+
+Run this read-only inventory on demand from any directory.
+
+```sh
+zsh -f "$HOME/.dotfiles/check.zsh"
+```
+
+It checks configuration links, plugin files, executables on PATH and Node
+tools under NVM. A separate configuration may already load the dotfiles
+manually. The check cannot verify what a running editor or shell has loaded.
+Git settings reflect the directory you run it from. Nothing runs at login,
+installs packages or contacts a server as part of this check.
+
+## Optional tools
+
+- **fzf** replaces Ctrl-R in a new configured Zsh when available on PATH.
+  Type part of a command and press Ctrl-R. Enter copies a selection to the
+  command line for editing. Escape cancels. Without fzf, Ctrl-R keeps the
+  native history search. The picker starts only on demand.
+- **jq** works directly in pipelines and needs no shell configuration.
+- **OmniDiff** can be used once with `git difftool -x omnidiff`. To make
+  it the default for `git difftool`, add this include once at the end of
+  your local `~/.gitconfig`. Skip it to keep your current default.
+
+```gitconfig
+[include]
+    path = ~/.dotfiles/git/omnidiff.config
+```
+
+With this include, `git difftool` falls back to `diff -u` if OmniDiff is
+missing. Explicit `--tool` choices and ordinary `git diff` are unaffected.
+Remove the include to undo the change.
+
 ## Zsh setup
 
 Target systems are macOS on Apple Silicon, Ubuntu desktops and FreeBSD

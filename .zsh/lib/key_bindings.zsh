@@ -16,7 +16,34 @@ zle -N history-beginning-search-backward-end history-search-end
 zle -N history-beginning-search-forward-end history-search-end
 _dotfiles_bind_keys history-beginning-search-backward-end '^[[A' '^[OA' "${terminfo[kcuu1]-}"
 _dotfiles_bind_keys history-beginning-search-forward-end  '^[[B' '^[OB' "${terminfo[kcud1]-}"
-bindkey '^R' history-incremental-search-backward
+# Only replace Ctrl-R. Never source the full fzf key bindings or completion.
+if (( $+commands[fzf] )); then
+  _dotfiles_history_search() {
+    emulate -L zsh
+    if [[ ! -x ${commands[fzf]-} ]] || ! zmodload zsh/parameter; then
+      zle .history-incremental-search-backward
+      return
+    fi
+
+    # Zsh omits the current event from the history array. NUL separators
+    # keep multi-line commands intact. Cancel leaves the edit buffer alone.
+    local selected
+    {
+      [[ -z ${history[$HISTCMD]-} ]] || print -rN -- "$history[$HISTCMD]"
+      print -rN -- "${(@)history}"
+    } | command fzf --read0 --print0 +m --no-sort --height=40% --query="$LBUFFER" |
+      IFS= read -r -d '' selected
+    if [[ -n $selected ]]; then
+      BUFFER=$selected
+      CURSOR=${#BUFFER}
+    fi
+    zle reset-prompt
+  }
+  zle -N _dotfiles_history_search
+  bindkey '^R' _dotfiles_history_search
+else
+  bindkey '^R' history-incremental-search-backward
+fi
 
 # Home, End, forward Delete and Shift+Tab.
 _dotfiles_bind_keys beginning-of-line '^[[H' '^[OH' '^[[1~' "${terminfo[khome]-}"
