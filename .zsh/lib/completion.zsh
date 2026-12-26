@@ -63,3 +63,29 @@ autoload -Uz compinit
     compinit -i -d "$dump" && [[ -s $dump ]] && touch "$dump"
   fi
 }
+
+# hostmux 1.4.1 expects a global $hosts list. Resolve SSH targets on demand.
+if (( $+commands[hostmux] )); then
+  _hostmux_with_ssh() {
+    local state state_descr line
+    local -A opt_args
+    local -i ret=1
+    local -a definitions
+    definitions=("${^fpath[@]}"/_hostmux(N-.))
+    if (( $#definitions )); then
+      autoload -Uz _hostmux
+      _hostmux
+    else
+      # Keep destination completion when the package ships only the CLI.
+      # Do not suggest hosts for layouts, files or other option arguments.
+      [[ $PREFIX == -* || ${words[CURRENT-1]} == -[lfsco] ]] && return 1
+      state=destinations
+    fi
+    if [[ $state == destinations ]]; then
+      compset -P '*@'
+      _ssh_hosts && ret=0
+    fi
+    return ret
+  }
+  compdef _hostmux_with_ssh hostmux
+fi

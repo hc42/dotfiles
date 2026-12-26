@@ -58,6 +58,20 @@ done
 
 print '\nOptional features'
 check_tool fzf 'Ctrl-R history search in a new configured Zsh'
+check_tool hostmux 'SSH sessions in tmux'
+if (( $+commands[hostmux] )); then
+  # Mirror the extra search paths in .zsh/lib/completion.zsh without loading it.
+  dirs=(~/.zsh-completions /opt/homebrew/share/zsh/site-functions
+        /opt/homebrew/opt/zsh-completions/share/zsh-completions
+        /usr/local/share/zsh/site-functions /usr/local/share/zsh-completions
+        /usr/share/zsh/vendor-completions "${fpath[@]}")
+  definitions=("${^dirs[@]}"/_hostmux(N-.))
+  if (( $#definitions )); then
+    report 'hostmux completion' available 'SSH destinations, options and layouts'
+  else
+    report 'hostmux completion' fallback 'SSH destinations only (missing _hostmux)'
+  fi
+fi
 check_tool jq 'JSON processing'
 check_tool quarkus 'Lazy completion'
 check_tool omnidiff 'Interactive file comparison'

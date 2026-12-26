@@ -55,7 +55,7 @@ additional configuration.
 | Tool | What changes |
 | --- | --- |
 | [Zsh](#zsh) | Git prompt, shared history, autosuggestions and optional fzf search |
-| [tmux](#tmux) | Splits, copy mode, nested sessions and a status bar that adapts to window width |
+| [tmux](#tmux) | Splits, copy mode, nested sessions and optional [hostmux](#hostmux-optional) |
 | [Vim](#vim) | Filetype settings, shortcuts, plugins and persistent undo |
 | [Readline and libedit](#readline-and-libedit) | Prefix search in other interactive programs |
 | [Editor and pager](#editor-and-pager) | Editor fallback and search settings for less |
@@ -129,6 +129,22 @@ Press Ctrl-B, release it, then press the key below.
 For an existing server, run `tmux source-file ~/.tmux.conf` once to load
 these bindings. Over SSH, clipboard access depends on terminal support.
 The internal tmux buffer remains available.
+
+#### hostmux (optional)
+
+[hostmux](https://github.com/hukl/hostmux) opens SSH connections in separate
+tmux panes. On macOS, install it with `brew install hukl/tap/hostmux` and
+start a new Zsh session. Use your own SSH aliases in place of the examples.
+
+```sh
+hostmux -l tiled server-a server-b
+```
+
+Type `hostmux serv` or `hostmux user@serv` and press Tab. Zsh looks up
+destinations on demand using its SSH completion. Hostnames stay in your
+local SSH files. With the bundled `_hostmux` file, Tab also completes
+options and layouts such as `hostmux -l til`. Without it, only destination
+completion is provided. Run `check.zsh` to see which mode is available.
 
 ### Vim
 
