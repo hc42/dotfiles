@@ -234,11 +234,27 @@ Type `quarkus creat` and press **Tab** to complete `quarkus create`.
 The first completion may take a moment. Opening a shell or running a
 command without pressing Tab never starts the completion generator.
 
+#### Quarkus installed with JBang
+
+Run `command -v quarkus` in Zsh. If the launcher exists in JBang's bin
+directory but Zsh cannot find it, add this to `~/.zshrc.local` and open
+a new shell.
+
+```zsh
+if [[ -x ${JBANG_DIR:-$HOME/.jbang}/bin/quarkus ]]; then
+  path+=("${JBANG_DIR:-$HOME/.jbang}/bin")
+fi
+```
+
+If Tab still fails, run `quarkus completion > /dev/null` to check for
+launcher errors. The completion hook suppresses generator diagnostics.
+
 #### Add a command
 
 Add a line to the end of [lazy-completion.zsh](.zsh/lib/lazy-completion.zsh)
 for all machines, or to `~/.zshrc.local` for one machine. The plugin loads
-after `compinit`. It skips commands missing from `PATH` at startup.
+after `compinit`. It looks up the command on Tab, so later changes to
+`PATH` also work. Missing tools use normal shell completion.
 
 ```zsh
 # lazy_completion <command> <generator arguments...>

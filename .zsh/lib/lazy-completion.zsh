@@ -39,12 +39,16 @@ _lazy_completion_load() {
 
 _lazy_completion_dispatch() {
   local tool=$1 exe=${commands[$1]}
-  [[ -x $exe ]] || return 1
-  exe=${exe:A}
+  if [[ ! -x $exe ]]; then
+    _default
+    return
+  fi
+  # Preserve the command name for launchers that dispatch on argv[0].
+  local target=${exe:A}
   zmodload -F zsh/stat b:zstat || return 1
   local -A info
-  zstat -H info "$exe" || return 1
-  local fingerprint="${(qqqq)exe}:$info[mtime]:$info[inode]:$info[size]"
+  zstat -H info "$target" || return 1
+  local fingerprint="${(qqqq)target}:$info[mtime]:$info[inode]:$info[size]"
   if [[ ${_lazy_completion_keys[$tool]} != "$fingerprint" ]]; then
     _lazy_completion_load "$tool" "$exe" "$fingerprint" "${@:2}" || return 1
   fi
@@ -57,9 +61,11 @@ _lazy_completion_dispatch() {
 #   On the first Tab after "quarkus ", run "quarkus completion" if the
 #   cache is missing or stale. Later Tabs reuse the loaded handler until
 #   the executable's resolved path, mtime, inode or size changes.
-#   Commands missing from PATH at registration time are skipped.
+#   Resolve the executable on Tab so later PATH changes also work.
 lazy_completion() {
-  (( $+functions[compdef] && $+commands[$1] )) || return 0
+  (( $+functions[compdef] )) || return 0
+  # Keep a pre-existing completion for commands provided by other plugins.
+  (( $+commands[$1] || ! $+_comps[$1] )) || return 0
   compdef "_lazy_completion_dispatch ${(j: :)${(q)@}}" "$1"
 }
 
